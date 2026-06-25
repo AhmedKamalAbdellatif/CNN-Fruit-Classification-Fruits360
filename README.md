@@ -2,17 +2,21 @@
 
 ## Project Overview
 
-This project investigates the application of Convolutional Neural Networks (CNNs) for fruit image classification using the Fruits-360 dataset.
+This repository presents a CNN-based fruit image classification project using the Fruits-360 dataset.
 
-The work was developed as part of a Deep Learning practical assignment and includes:
+The project focuses on developing, evaluating, and improving Convolutional Neural Network (CNN) models for fine-grained fruit classification. The work was developed as part of a Deep Learning practical assignment and emphasizes a systematic experimental workflow rather than only training a single model.
 
-* Architecture optimization using OVAT (One Variable At A Time)
+The project includes:
+
+* Data loading and preprocessing
+* Custom CNN model development
+* Controlled architecture experiments using OVAT (One Variable At A Time)
 * Overfitting analysis
 * Early Stopping and Dropout regularization
 * Feature map visualization
 * Data augmentation experiments
-* Transfer learning using EfficientNetB0
-* Best and worst prediction analysis
+* Transfer learning comparison using EfficientNetB0
+* Best-case and worst-case prediction analysis
 
 ---
 
@@ -20,138 +24,202 @@ The work was developed as part of a Deep Learning practical assignment and inclu
 
 **Dataset:** Fruits-360
 
-Characteristics:
+The Fruits-360 dataset contains standardized fruit images captured against a clean white background.
 
-* RGB fruit images
-* White background
-* Image size: 100×100 pixels
+### Dataset Characteristics
+
+* RGB images
+* Image size: 100 × 100 pixels
+* Single fruit object per image
 * Multiple fruit categories
+* Clean and uniform background
 
-Dataset split:
+### Data Split
 
-* Training Set
-* Validation Set
-* Test Set
+The dataset was organized into:
+
+* Training set
+* Validation set
+* Test set
+
+The dataset itself is not included in this repository due to size considerations. It can be downloaded from Kaggle:
+
+```text
+https://www.kaggle.com/datasets/moltean/fruits
+```
+
+---
+
+## Preprocessing
+
+The main preprocessing step was pixel-value rescaling:
+
+```text
+[0, 255] → [0, 1]
+```
+
+This was applied using:
+
+```python
+tf.keras.layers.Rescaling(1./255)
+```
+
+Rescaling helps stabilize training by keeping input values within a smaller numerical range, which improves gradient behavior during optimization.
+
+No additional resizing was required because the selected Fruits-360 version already contains 100 × 100 images. Grayscale conversion was not applied because color is an important discriminative feature for fruit classification.
 
 ---
 
 ## Repository Structure
 
 ```text
-## Repository Structure
-
-```text
-CNN_Fruits360/
+CNN-Fruit-Classification-Fruits360/
 │
-├── notebooks/
-│   ├── 01_OVAT_Experiments.ipynb
-│   ├── 02_Overfitting_Analysis.ipynb
-│   ├── 03_EarlyStopping_Dropout.ipynb
-│   ├── 04_Feature_Maps.ipynb
-│   ├── 05_Data_Augmentation.ipynb
-│   ├── 06_EfficientNetB0.ipynb
-│   └── 07_Best_and_Worst_Predictions.ipynb
-│
-├── scripts/
-│   └── Python versions of all notebooks
-│
-├── experiments/
-│   ├── experiment_summary.csv
-│   └── experiment_summary.png
-│
-├── plots/
-│   ├── T1_OVAT_experiments/
-│   │   ├── Exp1/
-│   │   ├── Exp2/
-│   │   ├── Exp3/
-│   │   ├── Exp4/
-│   │   ├── Exp5/
-│   │   ├── Exp6/
-│   │   ├── Exp7/
-│   │   ├── Exp8/
-│   │   └── Exp9/
+├── CNN_Fruits360/
 │   │
-│   ├── T2_overfitting/
-│   ├── T3_regularization/
-│   ├── T4_feature_maps/
-│   ├── T5_augmentation/
-│   ├── T6_efficientnetb0/
-│   └── best_worst_predictions/
+│   ├── notebooks/
+│   │   ├── 01_OVAT_Experiments.ipynb
+│   │   ├── 02_Overfitting_Analysis.ipynb
+│   │   ├── 03_EarlyStopping_Dropout.ipynb
+│   │   ├── 04_Feature_Maps.ipynb
+│   │   ├── 05_Data_Augmentation.ipynb
+│   │   ├── 06_EfficientNetB0.ipynb
+│   │   └── 07_Best_and_Worst_Predictions.ipynb
+│   │
+│   ├── scripts/
+│   │   └── Python versions of the notebooks
+│   │
+│   ├── experiments/
+│   │   ├── experiment_summary.csv
+│   │   └── experiment_summary.png
+│   │
+│   ├── plots/
+│   │   ├── T1_OVAT_experiments/
+│   │   ├── T2_overfitting/
+│   │   ├── T3_regularization/
+│   │   ├── T4_feature_maps/
+│   │   ├── T5_augmentation/
+│   │   ├── T6_efficientnetb0/
+│   │   └── best_worst_predictions/
+│   │
+│   └── results/
+│       ├── final_cnn_metrics.csv
+│       └── final_results.png
 │
-└── results/
-    ├── final_cnn_metrics.csv
-    └── final_results.png
-```
-
+├── README.md
+└── requirements.txt
 ```
 
 ---
 
 ## Methodology
 
-### 1. OVAT Experiments
+### 1. Baseline CNN Development
 
-The following parameters were evaluated independently:
+A custom CNN architecture was developed using TensorFlow/Keras. The baseline model was used as a starting point for controlled architecture experiments.
+
+The CNN architecture was based on:
+
+* Convolutional layers for feature extraction
+* MaxPooling layers for spatial downsampling
+* Flatten layer
+* Dense layers for classification
+* Softmax output layer for multi-class prediction
+
+---
+
+### 2. OVAT Architecture Experiments
+
+A controlled One Variable At A Time (OVAT) methodology was used to study how different CNN design choices affect performance.
+
+The following parameters were tested independently:
 
 * Number of filters
 * Stride size
-* Pooling strategy
 * Padding strategy
+* Pooling method
 
-The best architecture obtained was:
+The best custom architecture was selected based on experimental performance.
 
-* Same Padding
-* MaxPooling2D
-* Filters: 32–64
-* Stride = 1
+### Selected Architecture
+
+```text
+Padding: Same
+Filters: 32–64
+Stride: 1
+Pooling: MaxPooling2D
+```
 
 ---
 
-### 2. Overfitting Analysis
+### 3. Overfitting Analysis
 
-The selected architecture was trained for an extended number of epochs without regularization to investigate overfitting behavior.
+The selected architecture was trained for an extended number of epochs without regularization to analyze overfitting behavior.
+
+The model achieved very high training and validation accuracy, but the test loss increased significantly, indicating reduced generalization stability.
 
 ---
 
-### 3. Regularization
+### 4. Regularization
 
-The following techniques were applied:
+To improve generalization, the following techniques were applied:
 
 * Early Stopping
-* Dropout
+* Dropout with rate 0.3
 
-These techniques improved model generalization and reduced overfitting.
-
----
-
-### 4. Feature Map Visualization
-
-Intermediate convolutional activations were visualized to better understand the learned features inside the CNN.
+These techniques helped control overfitting and improved the final test accuracy of the custom CNN.
 
 ---
 
-### 5. Data Augmentation
+### 5. Feature Map Visualization
 
-The following augmentation techniques were evaluated:
+Intermediate feature maps were extracted from convolutional layers to better understand what the CNN learned internally.
 
-* Random Flip
-* Random Rotation
-* Random Zoom
-* Random Contrast
-* Gaussian Noise
+The visualization showed that:
 
----
+* Early convolutional layers detect simple visual patterns such as edges, contours, and silhouettes.
+* Deeper convolutional layers produce more selective and abstract activations related to discriminative fruit features.
 
-### 6. Transfer Learning
-
-EfficientNetB0 pretrained on ImageNet was used as a transfer learning baseline and compared with the custom CNN architecture.
+This step was included to make the model more interpretable instead of only reporting accuracy values.
 
 ---
 
-## Final CNN Performance
+### 6. Data Augmentation
 
-| Metric             | Value  |
-| ------------------ | ------ |
+Data augmentation was tested to evaluate model robustness under transformed input images.
+
+The following augmentation techniques were applied:
+
+* Random horizontal flip
+* Random rotation
+* Random zoom
+* Random contrast
+* Gaussian noise
+
+Although augmentation reduced raw accuracy on the highly controlled Fruits-360 test set, it reduced test loss and improved robustness by preventing pixel-level memorization.
+
+---
+
+### 7. Transfer Learning with EfficientNetB0
+
+EfficientNetB0 pretrained on ImageNet was used as a transfer learning model and compared with the custom CNN.
+
+Main modifications included:
+
+* Increasing input size from 100 × 100 to 224 × 224
+* Using EfficientNetB0 as a frozen feature extractor
+* Replacing Flatten with GlobalAveragePooling2D
+* Adding a custom classification head
+* Using a lower learning rate
+
+---
+
+## Final Results
+
+### Custom CNN Performance
+
+| Metric             |  Value |
+| ------------------ | -----: |
 | Test Accuracy      | 96.72% |
 | Test Loss          | 1.7816 |
 | Macro Precision    | 96.62% |
@@ -163,9 +231,83 @@ EfficientNetB0 pretrained on ImageNet was used as a transfer learning baseline a
 
 ---
 
-## Notes
+### Custom CNN vs EfficientNetB0
 
-The trained model file (`fruit_cnn_model.keras`) is not included in this repository.
+| Metric           | Custom CNN | EfficientNetB0 |
+| ---------------- | ---------: | -------------: |
+| Test Accuracy    |     96.72% |         98.02% |
+| Test Loss        |     1.7816 |         0.2494 |
+| Macro Precision  |     96.62% |         97.78% |
+| Macro Recall     |     96.19% |         97.67% |
+| Input Resolution |  100 × 100 |      224 × 224 |
+| Pre-training     |       None |       ImageNet |
+
+EfficientNetB0 achieved the best overall performance, while the custom CNN provided a simpler and less computationally expensive solution with strong classification accuracy.
+
+---
+
+## Key Learnings
+
+This project helped reinforce several important Deep Learning concepts:
+
+* CNN architecture choices have a strong effect on classification performance.
+* Padding, stride, filters, and pooling should be tested systematically.
+* High training accuracy alone is not enough; test loss and generalization behavior must also be analyzed.
+* Dropout and Early Stopping can improve generalization.
+* Feature map visualization helps explain what CNN layers learn internally.
+* Transfer learning can significantly improve performance, especially when using pretrained models such as EfficientNetB0.
+
+---
+
+## How to Run
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/AhmedKamalAbdellatif/CNN-Fruit-Classification-Fruits360.git
+cd CNN-Fruit-Classification-Fruits360
+```
+
+### 2. Install Requirements
+
+```bash
+pip install -r requirements.txt
+```
+
+### 3. Download the Dataset
+
+Download the Fruits-360 dataset from Kaggle and place it in the expected data directory.
+
+Example structure:
+
+```text
+data/
+└── fruits360/
+    └── fruits-360_100x100/
+        └── fruits-360/
+            ├── Training/
+            └── Test/
+```
+
+### 4. Run the Notebooks
+
+Recommended order:
+
+```text
+01_OVAT_Experiments.ipynb
+02_Overfitting_Analysis.ipynb
+03_EarlyStopping_Dropout.ipynb
+04_Feature_Maps.ipynb
+05_Data_Augmentation.ipynb
+06_EfficientNetB0.ipynb
+07_Best_and_Worst_Predictions.ipynb
+```
+
+---
+
+## Model File
+
+The trained model file is not included in this repository.
 
 It can be reproduced by running:
 
@@ -173,4 +315,39 @@ It can be reproduced by running:
 03_EarlyStopping_Dropout.ipynb
 ```
 
-which automatically saves the trained model.
+This notebook trains the final custom CNN model and saves it as:
+
+```text
+fruit_cnn_model.keras
+```
+
+---
+
+## Technologies Used
+
+* Python
+* TensorFlow / Keras
+* NumPy
+* Pandas
+* Matplotlib
+* Scikit-learn
+* EfficientNetB0
+* Google Colab / Local Python Environment
+
+---
+
+## Project Type
+
+This repository focuses on the CNN-based fruit classification part of a broader academic Deep Learning assignment.
+
+The purpose of this repository is to present the CNN workflow, experiments, results, and model analysis in a clear and reproducible way.
+
+---
+
+## Author
+
+**Ahmed Kamal Abdellatif**
+
+Master's Student in Mechatronics
+University of Siegen / ISEP Erasmus+ Exchange
+Interested in Deep Learning, Computer Vision, Robotics, and Autonomous Systems
